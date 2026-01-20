@@ -56,6 +56,9 @@ Transform ideas into shipped features in 5-10 minutes while:
 4. ALWAYS use TypeScript strict mode
 5. ALWAYS run validation before claiming "done"
 6. ALWAYS update this document when you learn something
+7. NEVER hardcode `/bin/bash` or `/usr/bin/bash` - use portable `bash` (See: PART 13)
+8. ALWAYS use `$CLAUDE_PROJECT_DIR` in hook commands (See: PART 13)
+9. NEVER use `|| true` in hook commands - hooks must exit 0 explicitly (See: PART 8, PART 13)
 
 ### 3-Attempt Rule
 After 3 failed attempts on the same issue:
@@ -407,7 +410,7 @@ Auto-format and log:
       "hooks": [
         {
           "type": "command",
-          "command": "npm run format --if-present || true"
+          "command": "npm run format --if-present"
         }
       ]
     }
@@ -450,13 +453,19 @@ For long-running tasks, prevent premature stopping:
       "hooks": [
         {
           "type": "command",
-          "command": "python .claude/hooks/check-completion.py"
+          "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/check-reflection.sh\""
+        },
+        {
+          "type": "prompt",
+          "prompt": "You are Ralph, the completion gatekeeper. Evaluate if work is complete by reading .claude/state/workflow.json. Block if tests not run or uncommitted changes exist. User can override with /stop."
         }
       ]
     }
   ]
 }
 ```
+
+**CRITICAL**: NEVER use `|| true` in ANY hook commands. Hooks must handle errors internally and always `exit 0` explicitly.
 
 ---
 
@@ -604,20 +613,102 @@ Types: `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`
 ```
 
 ### Recent Learnings
-<!-- Add learnings here as they occur -->
+
+### 2026-01-19 - Git Path Detection on Windows
+
+**Context**: Guardian hook failed silently because `command -v git` returned nothing on Windows Git Bash - git was installed but not in the hook's PATH.
+**Learning**: Always implement fallback path detection for external tools like git
+**Rule Added**: PART 13 - Cross-Platform Compatibility, Rule #3
+
+### 2026-01-19 - Bootstrap Command Essential
+
+**Context**: New projects couldn't easily adopt AMP Guardian without manually creating many files and understanding the full structure.
+**Learning**: Provide a single `/bootstrap` command that creates all required structure in one shot
+**Rule Added**: PART 13 - AMP Guardian P0 Components
+
+### 2026-01-19 - Portable Hook Invocation
+
+**Context**: Hook commands using `python` or hardcoded `/bin/bash` paths fail on different platforms.
+**Learning**: Use `bash "$CLAUDE_PROJECT_DIR/..."` pattern. Hooks should exit 0 on success.
+**Rule Added**: PART 13 - Cross-Platform Compatibility, Rule #2
+
+### 2026-01-19 - Never Use || true in Hook Commands
+
+**Context**: Hooks with `|| true` silently swallow failures, making debugging impossible and causing unexpected behavior.
+**Learning**: NEVER use `|| true` in ANY hook command. Hook scripts should handle errors internally and always `exit 0` explicitly.
+**Rule Added**: PART 2 Rule #9, PART 8 Stop Hook section, PART 13 Rule #5
 
 ---
 
 ## PART 13: PROJECT-SPECIFIC RULES
 
-### [Add project-specific rules as you discover them]
+### Cross-Platform Compatibility (Windows/Git Bash/macOS/Linux)
 
-<!-- Example:
-### Database Naming
-- Tables: singular (user, post)
-- Columns: snake_case
-- Indexes: idx_{table}_{column}
--->
+**Why**: Hooks and scripts must work across all platforms without modification.
+
+**Rules**:
+
+1. **NEVER use hardcoded paths**: No `/bin/bash` or `/usr/bin/bash` in shebangs or commands
+   ```bash
+   # ✅ Correct (in settings.json)
+   "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/my-hook.sh\""
+
+   # ❌ Wrong
+   "command": "/bin/bash .claude/hooks/my-hook.sh"
+   ```
+
+2. **ALWAYS use `$CLAUDE_PROJECT_DIR`** for hook commands in settings.json:
+   ```json
+   "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/my-hook.sh\""
+   ```
+
+3. **Git path detection**: Git may not be in PATH on Windows. Use fallback:
+   ```bash
+   GIT_CMD=""
+   if command -v git &>/dev/null; then
+       GIT_CMD="git"
+   elif [ -x "/mingw64/bin/git" ]; then
+       GIT_CMD="/mingw64/bin/git"
+   elif [ -x "/usr/bin/git" ]; then
+       GIT_CMD="/usr/bin/git"
+   fi
+   ```
+
+4. **Portable commands**: Prefer POSIX-compatible constructs
+   - Use `[ ]` over `[[ ]]` when possible
+   - Use `$(...)` over backticks
+   - Avoid bash-specific arrays in critical paths
+
+5. **Error handling**: Hooks should handle errors internally and exit 0:
+   ```bash
+   # In hook script - handle errors, always exit 0
+   if [ -f "$FILE" ]; then
+       process_file "$FILE"
+   fi
+   exit 0  # Explicit success
+   ```
+
+   **NEVER use `|| true` in ANY hook commands** - failures must be visible for debugging.
+
+### AMP Guardian P0 Components
+
+**Active Hooks**:
+- `guardian-check.sh` - Non-blocking workflow nudges (UserPromptSubmit)
+- `damage-control.sh` - Block dangerous commands (PreToolUse)
+- `file-protection.sh` - Protect sensitive files (PreToolUse)
+- `log-change.sh` - Log file changes (PostToolUse)
+- `log-command.sh` - Log bash commands (PostToolUse)
+- `check-reflection.sh` - Prompt reflection (Stop)
+
+**Slash Commands**:
+- `/state` - Inspect workflow state
+- `/handoff` - Generate HANDOFF.md for session preservation
+- `/stop` - Override Ralph blocking
+- `/bootstrap` - Initialize AMP Guardian on new project
+
+**State File**: `.claude/state/workflow.json`
+
+**External Plugin Note**: Do NOT invoke `/ralph-loop` or `/prp-ralph` in this project - use AMP Guardian's built-in Ralph instead to avoid conflicts
 
 ---
 
@@ -653,6 +744,15 @@ git reset --hard HEAD~1      # Undo last commit
 ---
 
 ## CHANGELOG
+
+### v1.1.0 - AMP Guardian P0 (2026-01-19)
+- Added Guardian Agent (non-blocking workflow nudges)
+- Added Ralph Loop (completion gating with /stop override)
+- Added Handoff System (deterministic HANDOFF.md generation)
+- Added /state, /handoff, /stop, /bootstrap commands
+- Added cross-platform compatibility rules
+- Fixed git path detection for Windows
+- Added workflow state layer (.claude/state/workflow.json)
 
 ### v1.0.0 - Initial Setup
 - Created self-improving framework
