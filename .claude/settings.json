@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(npm run *)",
+      "Bash(npx *)",
+      "Bash(bun run *)",
+      "Bash(git *)",
+      "Bash(gh pr *)",
+      "Bash(gh issue *)",
+      "Bash(cat *)",
+      "Bash(ls *)",
+      "Bash(grep *)",
+      "Bash(find *)",
+      "Bash(echo *)",
+      "Bash(mkdir *)",
+      "Bash(cp *)",
+      "Bash(mv *)"
+    ],
+    "deny": [
+      "Bash(rm -rf *)",
+      "Bash(rm -r *)",
+      "Bash(sudo *)",
+      "Bash(curl * | *sh)",
+      "Bash(wget * | *sh)",
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./secrets/**)",
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/**)",
+      "Write(./.env)",
+      "Write(./secrets/**)",
+      "Write(~/.ssh/**)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/damage-control.sh\"",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/file-protection.sh\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "npm run format --if-present 2>/dev/null || true"
+          },
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/log-change.sh\" 2>/dev/null || true"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/log-command.sh\" 2>/dev/null || true"
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "prompt",
+            "prompt": "Context is being compacted. IMPORTANT: Before compaction completes, generate a HANDOFF.md file to preserve session state.\n\n1. Read .claude/state/workflow.json\n2. Run: git status --porcelain\n3. Generate HANDOFF.md at project root following the /handoff command format\n4. Include a copy-paste Resume Prompt\n\nBe concise but complete. This is automatic - proceed without asking."
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo \"Session started: $(date '+%Y-%m-%d %H:%M:%S')\" >> \"$HOME/.claude/session-log.txt\""
+          },
+          {
+            "type": "command",
+            "command": "cat \"$CLAUDE_PROJECT_DIR/CLAUDE.md\" 2>/dev/null | head -100 || echo 'No CLAUDE.md found'"
+          },
+          {
+            "type": "command",
+            "command": "mkdir -p \"$CLAUDE_PROJECT_DIR/.claude/state\" && [ -f \"$CLAUDE_PROJECT_DIR/.claude/state/workflow.json\" ] || echo '{\"version\":\"1.0.0\",\"phase\":\"idle\",\"active_goal\":null,\"active_prp_path\":null,\"dirty_tree\":{\"files_changed\":0,\"last_change_time\":null},\"tests\":{\"last_run\":null,\"status\":\"not_run\",\"command\":\"npm test\"},\"last_commit\":{\"sha\":null,\"time\":null,\"message\":null},\"pr\":{\"url\":null,\"number\":null,\"status\":\"none\"},\"errors\":{\"count\":0,\"last_error\":null,\"files_with_errors\":[]},\"nudges\":{\"recent\":[],\"ignored\":[],\"prompt_count\":0},\"ralph\":{\"iteration\":0,\"max_iterations\":10,\"blocked_reason\":null,\"disabled\":false},\"session\":{\"start_time\":null,\"exchange_count\":0}}' > \"$CLAUDE_PROJECT_DIR/.claude/state/workflow.json\""
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo \"Session ended: $(date '+%Y-%m-%d %H:%M:%S')\" >> \"$HOME/.claude/session-log.txt\""
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/check-reflection.sh\" 2>/dev/null || true"
+          },
+          {
+            "type": "prompt",
+            "prompt": "You are Ralph, the completion gatekeeper. Before allowing the session to stop, evaluate if work is complete.\n\nREAD: .claude/state/workflow.json\nRUN: git status --porcelain (to check for uncommitted changes)\n\nEVALUATE these criteria:\n1. If ralph.disabled is true → ALLOW stop (user overrode with /stop)\n2. If phase is 'idle' or 'parked' → ALLOW stop\n3. If phase is 'implementing' and tests.status is 'not_run' → BLOCK (tests not run)\n4. If tests.status is 'failed' → BLOCK (tests failing)\n5. If errors.count > 0 → BLOCK (unresolved errors)\n6. If phase is 'ready_to_commit' and uncommitted changes exist → BLOCK (uncommitted work)\n7. If ralph.iteration >= ralph.max_iterations → ALLOW stop (safety limit)\n8. Otherwise → ALLOW stop\n\nIF BLOCKING, respond with:\n```\n🛑 Ralph: Not ready to stop.\n\nIssue: [describe the blocking issue]\nAction: [specific command or step to resolve]\n\nTo override: /stop\nIteration: X/10\n```\n\nIF ALLOWING, respond with:\n✅ Ralph: Work complete. Session can end.\n\nUpdate .claude/state/workflow.json:\n- If blocking: increment ralph.iteration, set ralph.blocked_reason\n- If allowing: reset ralph.iteration to 0, clear blocked_reason"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/detect-correction.sh\" 2>/dev/null || true"
+          },
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/guardian-check.sh\" 2>/dev/null || true"
+          }
+        ]
+      }
+    ]
+  },
+  "env": {
+    "MAX_THINKING_TOKENS": "10000",
+    "BASH_DEFAULT_TIMEOUT_MS": "300000",
+    "BASH_MAX_TIMEOUT_MS": "600000"
+  }
+}
