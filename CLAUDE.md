@@ -714,19 +714,24 @@ Types: `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`
 
 **New Hooks**:
 - `checkpoint-save.sh` - Save task state checkpoint (callable)
+- `memory-write.sh` - Write to memory layer (learnings, patterns, sessions)
+- `session-log-aggregate.sh` - Aggregate session data at end
 
 **New Slash Commands**:
 - `/team` - Spawn coordinated multi-agent team for complex tasks
 - `/checkpoint` - Save, list, or restore checkpoints
+- `/memory` - Query and manage persistent memory layer
 
 **New Agents**:
 - `team-coordinator.md` - Orchestrates multi-agent teams (sonnet)
 - `testing-agent.md` - Generates tests following project patterns (haiku)
 - `review-agent.md` - Code review with security focus (opus)
 
-**Checkpoint Directory**: `.claude/state/checkpoints/`
+**State Directories**:
+- `.claude/state/checkpoints/` - Task state snapshots
+- `.claude/state/memory/` - Persistent learnings, patterns, sessions
 
-**P1 Progress**: Layer 3 of 5 (Checkpoint System)
+**P1 Progress**: Layer 4 of 5 (Memory Layer) - Layer 5 is Integration Testing
 
 ---
 
@@ -773,7 +778,12 @@ git reset --hard HEAD~1      # Undo last commit
   - checkpoint-save.sh hook
   - /checkpoint command (save, list, restore)
   - 07-checkpoint-spec.md specification
-- Pending: Memory Layer (Layer 4), Integration Testing (Layer 5)
+- Added Memory Layer (Layer 4)
+  - memory-write.sh hook (learnings, patterns, sessions)
+  - session-log-aggregate.sh hook
+  - /memory command (search, recent, patterns, sessions)
+  - 08-memory-layer-spec.md specification
+- Pending: Integration Testing (Layer 5)
 
 ### v1.1.0 - AMP Guardian P0 (2026-01-19)
 - Added Guardian Agent (non-blocking workflow nudges)

@@ -3,6 +3,7 @@
 .claude/state/workflow.json
 .claude/state/checkpoints/*.json
 .claude/state/memory/*.json
+.claude/state/memory/*.log
 
 # Environment and secrets
 .env
