@@ -60,6 +60,9 @@ if [ "$CORRECTION_DETECTED" = true ]; then
     
     # Output context for Claude to see (via additionalContext)
     echo '{"hookSpecificOutput":{"additionalContext":"⚠️ CORRECTION DETECTED: User is correcting a previous action. Pay attention to what they want done differently and consider if this should become a rule in CLAUDE.md."}}'
+else
+    # No correction - output empty JSON to prevent rendering issues
+    echo "{}" 2>/dev/null
 fi
 
 # Always allow the prompt to continue

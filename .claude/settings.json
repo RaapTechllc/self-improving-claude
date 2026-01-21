@@ -95,15 +95,11 @@
         "hooks": [
           {
             "type": "command",
-            "command": "echo \"Session started: $(date '+%Y-%m-%d %H:%M:%S')\" >> \"$HOME/.claude/session-log.txt\""
+            "command": "echo \"Session started: $(date '+%Y-%m-%d %H:%M:%S')\" >> \"$HOME/.claude/session-log.txt\" 2>/dev/null"
           },
           {
             "type": "command",
-            "command": "cat \"$CLAUDE_PROJECT_DIR/CLAUDE.md\" 2>/dev/null | head -100 || echo 'No CLAUDE.md found'"
-          },
-          {
-            "type": "command",
-            "command": "mkdir -p \"$CLAUDE_PROJECT_DIR/.claude/state\" && [ -f \"$CLAUDE_PROJECT_DIR/.claude/state/workflow.json\" ] || echo '{\"version\":\"1.0.0\",\"phase\":\"idle\",\"active_goal\":null,\"active_prp_path\":null,\"dirty_tree\":{\"files_changed\":0,\"last_change_time\":null},\"tests\":{\"last_run\":null,\"status\":\"not_run\",\"command\":\"npm test\"},\"last_commit\":{\"sha\":null,\"time\":null,\"message\":null},\"pr\":{\"url\":null,\"number\":null,\"status\":\"none\"},\"errors\":{\"count\":0,\"last_error\":null,\"files_with_errors\":[]},\"nudges\":{\"recent\":[],\"ignored\":[],\"prompt_count\":0},\"ralph\":{\"iteration\":0,\"max_iterations\":10,\"blocked_reason\":null,\"disabled\":false},\"session\":{\"start_time\":null,\"exchange_count\":0}}' > \"$CLAUDE_PROJECT_DIR/.claude/state/workflow.json\""
+            "command": "mkdir -p \"$CLAUDE_PROJECT_DIR/.claude/state\" && [ -f \"$CLAUDE_PROJECT_DIR/.claude/state/workflow.json\" ] || echo '{\"version\":\"1.0.0\",\"phase\":\"idle\",\"active_goal\":null,\"active_prp_path\":null,\"dirty_tree\":{\"files_changed\":0,\"last_change_time\":null},\"tests\":{\"last_run\":null,\"status\":\"not_run\",\"command\":\"npm test\"},\"last_commit\":{\"sha\":null,\"time\":null,\"message\":null},\"pr\":{\"url\":null,\"number\":null,\"status\":\"none\"},\"errors\":{\"count\":0,\"last_error\":null,\"files_with_errors\":[]},\"nudges\":{\"recent\":[],\"ignored\":[],\"prompt_count\":0},\"ralph\":{\"iteration\":0,\"max_iterations\":10,\"blocked_reason\":null,\"disabled\":false},\"session\":{\"start_time\":null,\"exchange_count\":0}}' > \"$CLAUDE_PROJECT_DIR/.claude/state/workflow.json\" 2>/dev/null"
           }
         ]
       }

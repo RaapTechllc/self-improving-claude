@@ -1,6 +1,8 @@
 # AMP Guardian state files (session-specific, not committed)
 .claude/state/*.json
 .claude/state/workflow.json
+.claude/state/checkpoints/*.json
+.claude/state/memory/*.json
 
 # Environment and secrets
 .env

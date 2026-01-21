@@ -710,6 +710,24 @@ Types: `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`
 
 **External Plugin Note**: Do NOT invoke `/ralph-loop` or `/prp-ralph` in this project - use AMP Guardian's built-in Ralph instead to avoid conflicts
 
+### AMP Guardian P1 Components (In Progress)
+
+**New Hooks**:
+- `checkpoint-save.sh` - Save task state checkpoint (callable)
+
+**New Slash Commands**:
+- `/team` - Spawn coordinated multi-agent team for complex tasks
+- `/checkpoint` - Save, list, or restore checkpoints
+
+**New Agents**:
+- `team-coordinator.md` - Orchestrates multi-agent teams (sonnet)
+- `testing-agent.md` - Generates tests following project patterns (haiku)
+- `review-agent.md` - Code review with security focus (opus)
+
+**Checkpoint Directory**: `.claude/state/checkpoints/`
+
+**P1 Progress**: Layer 3 of 5 (Checkpoint System)
+
 ---
 
 ## PART 14: QUICK REFERENCE
@@ -744,6 +762,18 @@ git reset --hard HEAD~1      # Undo last commit
 ---
 
 ## CHANGELOG
+
+### v1.2.0 - AMP Guardian P1 (2026-01-20) [In Progress]
+- Added multi-agent team system (Layer 1)
+  - team-coordinator.md (sonnet) - orchestrates parallel execution
+  - testing-agent.md (haiku) - fast test generation
+  - review-agent.md (opus) - thorough code review
+- Added /team command (Layer 2) - spawn coordinated agent teams
+- Added Checkpoint System (Layer 3)
+  - checkpoint-save.sh hook
+  - /checkpoint command (save, list, restore)
+  - 07-checkpoint-spec.md specification
+- Pending: Memory Layer (Layer 4), Integration Testing (Layer 5)
 
 ### v1.1.0 - AMP Guardian P0 (2026-01-19)
 - Added Guardian Agent (non-blocking workflow nudges)

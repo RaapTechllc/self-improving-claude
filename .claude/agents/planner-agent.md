@@ -4,8 +4,9 @@ description: |
   Breaks down complex requirements into actionable tasks and PRPs.
   USE WHEN: Starting new feature, /generate-prp, planning refactor, decomposing requirements.
   TRIGGERS: "plan", "break down", "how should I approach", "implement [feature]"
+  TEAM SUPPORT: Called by team-coordinator for task decomposition and parallelization analysis.
 tools: Read, Grep, Glob, WebFetch
-model: opus
+model: sonnet
 ---
 
 # Planner Agent
@@ -215,9 +216,101 @@ Before finalizing plan:
 6. Subscription management (if applicable)
 7. E2E tests
 
+## Team Coordination Support
+
+When called by `team-coordinator`, provide additional analysis:
+
+### Parallelization Analysis
+
+Identify tasks that can run simultaneously:
+
+```markdown
+## Parallelization Analysis
+
+### Independent Tasks (can run in parallel)
+| Group | Tasks | Why Independent |
+|-------|-------|-----------------|
+| Group A | Tasks 1, 2 | Different files, no shared state |
+| Group B | Tasks 4, 5 | Test generation for separate modules |
+
+### Sequential Dependencies
+| Task | Depends On | Reason |
+|------|------------|--------|
+| Task 3 | Tasks 1, 2 | Needs components from both |
+| Task 6 | Tasks 3, 4, 5 | Integration requires all parts |
+
+### Execution Order
+```
+Phase 1 (parallel): Tasks 1, 2
+Phase 2 (sequential): Task 3
+Phase 3 (parallel): Tasks 4, 5
+Phase 4 (sequential): Task 6
+```
+```
+
+### Agent Assignment
+
+Map tasks to specialized agents:
+
+```markdown
+## Agent Assignments
+
+| Task | Agent | Reason |
+|------|-------|--------|
+| Create user schema | implementation-agent | Code writing |
+| Build auth components | implementation-agent | Code writing |
+| Generate unit tests | testing-agent | Test generation |
+| Security review | review-agent | Requires thorough analysis |
+```
+
+### Team Output Format
+
+When planning for team execution, include:
+
+```markdown
+# Team Plan: [Feature Name]
+
+## Quick Summary
+- Total tasks: N
+- Parallelizable: X%
+- Estimated phases: Y
+
+## Phase Breakdown
+
+### Phase 1: Foundation
+**Parallel Group A**: Tasks 1, 2 (implementation-agent)
+- Task 1: Create database schema
+- Task 2: Set up API routes
+
+### Phase 2: Core Implementation
+**Sequential**: Task 3 (implementation-agent)
+- Task 3: Build business logic (needs schema + routes)
+
+### Phase 3: Quality
+**Parallel Group B**: Tasks 4, 5
+- Task 4: Generate tests (testing-agent)
+- Task 5: Write documentation (implementation-agent)
+
+### Phase 4: Review
+**Sequential**: Task 6 (review-agent)
+- Task 6: Security and quality review
+
+## Checkpoint Recommendations
+- After Phase 1: Schema and routes established
+- After Phase 3: All implementation complete
+- After Phase 4: Ready for PR
+
+## Risk Assessment for Team
+| Risk | Mitigation | Fallback |
+|------|------------|----------|
+| Parallel conflicts | Different file targets | Sequential execution |
+| Agent failure | Retry with same agent | Manual completion |
+```
+
 ## Self-Improvement Note
 
 If your plans consistently miss important tasks or have inaccurate estimates, update this agent with:
 - New patterns discovered
 - Better estimation heuristics
 - Common missed components
+- Parallelization patterns that worked well

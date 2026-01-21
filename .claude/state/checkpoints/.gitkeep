@@ -1,0 +1,2 @@
+# Checkpoint directory for team execution state
+# Checkpoint files (cp_*.json) are gitignored as runtime state

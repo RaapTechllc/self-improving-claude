@@ -139,6 +139,9 @@ sed "s/\"prompt_count\"[[:space:]]*:[[:space:]]*[0-9]*/\"prompt_count\": $NEW_PR
 if [ -n "$NUDGE" ]; then
     # Output the nudge via hookSpecificOutput
     echo "{\"hookSpecificOutput\":{\"additionalContext\":\"$NUDGE\"}}"
+else
+    # Suppress all output to prevent terminal rendering conflicts
+    echo "{}" 2>/dev/null
 fi
 
 # Always exit 0 (non-blocking)
