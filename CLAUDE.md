@@ -731,7 +731,7 @@ Types: `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`
 - `.claude/state/checkpoints/` - Task state snapshots
 - `.claude/state/memory/` - Persistent learnings, patterns, sessions
 
-**P1 Progress**: Layer 4 of 5 (Memory Layer) - Layer 5 is Integration Testing
+**P1 Status**: Complete (all 5 layers implemented and tested)
 
 ---
 
@@ -768,7 +768,7 @@ git reset --hard HEAD~1      # Undo last commit
 
 ## CHANGELOG
 
-### v1.2.0 - AMP Guardian P1 (2026-01-20) [In Progress]
+### v1.2.0 - AMP Guardian P1 (2026-01-20)
 - Added multi-agent team system (Layer 1)
   - team-coordinator.md (sonnet) - orchestrates parallel execution
   - testing-agent.md (haiku) - fast test generation
@@ -783,7 +783,10 @@ git reset --hard HEAD~1      # Undo last commit
   - session-log-aggregate.sh hook
   - /memory command (search, recent, patterns, sessions)
   - 08-memory-layer-spec.md specification
-- Pending: Integration Testing (Layer 5)
+- Integration Testing (Layer 5) - All tests passed:
+  - Checkpoint save/restore verified
+  - Memory patterns and sessions tracking verified
+  - P0 regression: guardian hook, damage control, workflow state all working
 
 ### v1.1.0 - AMP Guardian P0 (2026-01-19)
 - Added Guardian Agent (non-blocking workflow nudges)

@@ -1,131 +1,200 @@
-# ✅ HANDOFF: AMP Guardian P0 Implementation
+# HANDOFF.md - Session State for Continuation
 
-**Generated**: 2026-01-19T23:15:00Z
-**Phase**: complete
-**Confidence**: 9/10
-
----
-
-## 🎯 Goal
-
-Implement AMP Guardian P0 - the core self-improving workflow system with Guardian Agent (non-blocking nudges), Ralph Loop (completion gating), and Handoff System (session state preservation).
-
-**Success Criteria**:
-- [x] Guardian Agent detects dirty tree and nudges appropriately
-- [x] Ralph Loop blocks when tests not run (unless overridden)
-- [x] /stop command overrides Ralph and sets phase to parked
-- [x] /handoff generates deterministic HANDOFF.md
-- [x] No Python dependency
-- [x] No hardcoded /bin/bash paths
-- [x] Full E2E smoke test complete
+**Generated**: 2026-01-20T22:35:00Z
+**Project**: self-improving-claude
+**Branch**: main
+**Last Commit**: `41ed2d2` feat(amp-guardian): Implement P1 Layer 4 (Memory Layer)
 
 ---
 
-## 📍 Current Status
+## Current Goal
 
-**Phase**: complete ✅
-**Progress**: All E2E tests passed
-**Active PRP**: docs/amp-guardian/01-prp-amp-guardian-p0.md
+**AMP Guardian P1 - Integration Testing (Layer 5)**
 
-### Checklist
-- [x] State Layer implemented (workflow.json)
-- [x] /state command created
-- [x] /handoff command created
-- [x] Guardian hook with git path fix
-- [x] Ralph Stop hook (prompt-based)
-- [x] /stop override command
-- [x] /bootstrap command for fresh projects
-- [x] Complete E2E smoke test
-- [x] Final commit (pending PR - no remote configured)
+P1 implements multi-agent teams, checkpoints, and persistent memory. Layers 1-4 are complete and committed. Layer 5 (Integration Testing) is the final step.
 
 ---
 
-## 📁 What Changed
+## P1 Progress
 
-### Files Created
-| File | Purpose |
-|------|---------|
-| `.claude/commands/state.md` | Workflow state inspector |
-| `.claude/commands/handoff.md` | Session state preservation |
-| `.claude/commands/stop.md` | Ralph override |
-| `.claude/commands/bootstrap.md` | Fresh project init |
-| `.claude/hooks/guardian-check.sh` | Non-blocking workflow nudges |
-| `.claude/hooks/log-change.sh` | File change logging |
-| `.claude/hooks/log-command.sh` | Command logging |
-| `.claude/state/workflow.json` | Persistent workflow state |
-| `docs/amp-guardian/*.md` | P0 specifications (6 files) |
-
-### Commits
-| Commit | Message |
-|--------|---------|
-| `47862f8` | docs(amp-guardian): Add P1 PRP and update settings |
-| `a386928` | feat(amp-guardian): Implement P0 core system |
+| Layer | Name | Status | Commit |
+|-------|------|--------|--------|
+| 1 | Agent Definitions | ✅ Complete | `506644d` |
+| 2 | /team Command | ✅ Complete | `506644d` |
+| 3 | Checkpoint System | ✅ Complete | `506644d` |
+| 4 | Memory Layer | ✅ Complete | `41ed2d2` |
+| 5 | Integration Testing | ⬜ **NEXT** | - |
 
 ---
 
-## 🔧 How to Verify
+## What Was Built This Session
 
-### Run Guardian Hook
-```bash
-cd "E:/claude code projects/self-improving-claude"
-echo '{}' | CLAUDE_PROJECT_DIR="$(pwd)" bash .claude/hooks/guardian-check.sh
-```
+### Layer 3: Checkpoint System
+- `docs/amp-guardian/07-checkpoint-spec.md` - Schema & lifecycle spec
+- `.claude/hooks/checkpoint-save.sh` - Creates checkpoint JSON files
+- `.claude/commands/checkpoint.md` - `/checkpoint` command (save, list, restore)
+- Tested: Created checkpoint `cp_20260120_220852`
 
-### Check State
-```bash
-cat .claude/state/workflow.json
-```
-
-### Run Tests
-```bash
-npm test  # Note: No package.json yet
-```
+### Layer 4: Memory Layer
+- `docs/amp-guardian/08-memory-layer-spec.md` - Full memory schema
+- `.claude/hooks/memory-write.sh` - Write learnings, patterns, sessions
+- `.claude/hooks/session-log-aggregate.sh` - Aggregate session data
+- `.claude/commands/memory.md` - `/memory` command
+- `.claude/state/memory/` - Storage structure initialized
 
 ---
 
-## ⚠️ Known Issues
+## Layer 5: Integration Testing Tasks
 
-- **No package.json**: npm test will fail (expected - this is a config/docs project)
-- **Git not in default PATH**: Hooks use fallback to /mingw64/bin/git
-- **No GitHub remote**: Push/PR workflow requires remote configuration
+From `docs/amp-guardian/06-prp-amp-guardian-p1.md`:
+
+| Task | Description | Effort |
+|------|-------------|--------|
+| 5.1 | Update CLAUDE.md with P1 docs | S |
+| 5.2 | E2E test: /team spawns agents | M |
+| 5.3 | E2E test: checkpoint save/restore | M |
+| 5.4 | E2E test: memory persists across sessions | M |
+| 5.5 | Regression test P0 | S |
+
+### Suggested Test Plan
+
+1. **Test /checkpoint**
+   ```
+   /checkpoint save "Test checkpoint"
+   /checkpoint list
+   /checkpoint restore
+   ```
+
+2. **Test /memory**
+   ```
+   /memory
+   /memory patterns
+   /memory sessions
+   ```
+
+3. **Test /team** (if context allows)
+   ```
+   /team "Add a simple utility function with tests"
+   ```
+
+4. **Verify P0 still works**
+   - Guardian nudges appear
+   - `/state` shows workflow
+   - `/handoff` generates this file
+   - `/stop` overrides Ralph
 
 ---
 
-## 📋 Next Steps
-
-1. **To ship**: Configure GitHub remote and push to create PR
-2. **Optional**: Run /reflect to capture session learnings
-3. **P1**: Begin implementation per `docs/amp-guardian/06-prp-amp-guardian-p1.md`
-
-### Setup Remote (when ready)
-```bash
-/mingw64/bin/git remote add origin https://github.com/[user]/self-improving-claude.git
-/mingw64/bin/git push -u origin main
-```
-
----
-
-## 🚀 Resume Prompt
-
-Copy and paste this to resume in a new session:
+## Uncommitted Files
 
 ```
-AMP Guardian P0 is complete.
+?? docs/terminal-rendering-fix.md   # Debug notes (optional)
+?? scripts/                         # Helper scripts (optional)
+```
 
-Status:
-- All E2E tests passed
-- 2 commits on main branch
-- No remote configured yet
+These are not part of P1 - can be committed separately or left untracked.
 
-To ship:
-1. Add GitHub remote
-2. Push to origin
-3. Create PR
+---
 
-For P1 work, see: docs/amp-guardian/06-prp-amp-guardian-p1.md
+## Key Files Reference
+
+### Commands (10 total)
+```
+.claude/commands/
+├── bootstrap.md      # Initialize AMP Guardian on new project
+├── checkpoint.md     # Save/list/restore checkpoints
+├── commit-push-pr.md # Git workflow automation
+├── execute-prp.md    # Execute implementation plans
+├── generate-prp.md   # Create PRPs from features
+├── handoff.md        # Generate this file
+├── memory.md         # Query persistent memory
+├── state.md          # Inspect workflow state
+├── stop.md           # Override Ralph blocking
+└── team.md           # Multi-agent orchestration
+```
+
+### Hooks (9 total)
+```
+.claude/hooks/
+├── checkpoint-save.sh       # Create checkpoint JSON
+├── check-reflection.sh      # Prompt reflection at stop
+├── damage-control.sh        # Block dangerous commands
+├── detect-correction.sh     # Trigger learning on corrections
+├── file-protection.sh       # Protect sensitive files
+├── guardian-check.sh        # Non-blocking workflow nudges
+├── log-change.sh            # Log file changes
+├── log-command.sh           # Log bash commands
+├── memory-write.sh          # Write to memory layer
+└── session-log-aggregate.sh # Aggregate session data
+```
+
+### Agents (6 total)
+```
+.claude/agents/
+├── implementation-agent.md  # Code writing (opus)
+├── planner-agent.md         # Task breakdown
+├── reflection-agent.md      # Self-improvement
+├── review-agent.md          # Code review (opus)
+├── team-coordinator.md      # Multi-agent orchestration (sonnet)
+└── testing-agent.md         # Test generation (haiku)
 ```
 
 ---
 
-*Generated by /handoff on 2026-01-19T23:15:00Z*
-*AMP Guardian v1.0.0*
+## Resume Prompt
+
+Copy this to start the next session:
+
+```
+Continue AMP Guardian P1 implementation.
+
+Current state:
+- Layers 1-4 complete and committed
+- Layer 5 (Integration Testing) is next
+- See HANDOFF.md for full context
+
+Tasks:
+1. Run integration tests for /checkpoint, /memory, /team
+2. Verify P0 regression (guardian nudges, /state, /stop)
+3. Update CLAUDE.md changelog when P1 complete
+4. Final commit: "feat(amp-guardian): Complete P1 implementation"
+
+Key files:
+- PRP: docs/amp-guardian/06-prp-amp-guardian-p1.md
+- Workflow: .claude/state/workflow.json
+```
+
+---
+
+## Session Metrics
+
+- **Exchanges**: ~15
+- **Files Created**: 12
+- **Files Modified**: 8
+- **Commits**: 2
+- **Layers Completed**: 3 and 4
+
+---
+
+## Known Issues
+
+1. **Memory hooks use sed** - Works but fragile with special characters. Future: use jq
+2. **Ralph Stop hook** - Requires file system access, may not evaluate in all agent contexts
+3. **No GitHub remote push** - Commits are local only
+
+---
+
+## Git Log
+
+```
+41ed2d2 feat(amp-guardian): Implement P1 Layer 4 (Memory Layer)
+506644d feat(amp-guardian): Implement P1 Layers 1-3 (multi-agent & checkpoints)
+89bebd8 docs: Mark AMP Guardian P0 as complete
+47862f8 docs(amp-guardian): Add P1 PRP and update settings
+a386928 feat(amp-guardian): Implement P0 core system
+```
+
+---
+
+*Generated by AMP Guardian session handoff*
+*P1 Progress: 4/5 layers complete*
