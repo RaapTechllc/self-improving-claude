@@ -76,7 +76,6 @@ Claude fills the template
 
 User: "/generate-prp INITIAL.md"
 Claude creates detailed PRP
-
 User: "/execute-prp PRPs/user-auth.md"
 Claude implements feature
 ```
@@ -86,7 +85,6 @@ Claude implements feature
 User: "/reflect"
 ```
 This captures learnings and improves the system.
-
 ## Key Commands
 
 | Command | What It Does |

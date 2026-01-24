@@ -52,8 +52,22 @@
             "type": "command",
             "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/file-protection.sh\"",
             "timeout": 5
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/scripts/hooks/suggest-compact.js\""
           }
         ]
+      },
+      {
+        "matcher": "tool == \"Write\" && tool_input.file_path matches \"\\\\.(md|txt)$\" && !(tool_input.file_path matches \"README\\\\.md|CLAUDE\\\\.md|AGENTS\\\\.md|CONTRIBUTING\\\\.md\")",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"const fs=require('fs');let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{const i=JSON.parse(d);const p=i.tool_input?.file_path||'';if(/\\.(md|txt)$/.test(p)&&!/(README|CLAUDE|AGENTS|CONTRIBUTING)\\.md$/.test(p)){console.error('[Hook] BLOCKED: Unnecessary documentation file creation');console.error('[Hook] File: '+p);console.error('[Hook] Use README.md for documentation instead');process.exit(1)}console.log(d)})\""
+          }
+        ],
+        "description": "Block creation of random .md files - keeps docs consolidated"
       }
     ],
     "PostToolUse": [
@@ -62,7 +76,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "npm run format --if-present 2>/dev/null"
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/auto-format.sh\""
           },
           {
             "type": "command",
@@ -76,8 +90,32 @@
           {
             "type": "command",
             "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/log-command.sh\""
+          },
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/test-runner.sh\""
           }
         ]
+      },
+      {
+        "matcher": "tool == \"Edit\" && tool_input.file_path matches \"\\\\.(ts|tsx)$\"",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"const{execSync}=require('child_process');const fs=require('fs');const path=require('path');let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{const i=JSON.parse(d);const p=i.tool_input?.file_path;if(p&&fs.existsSync(p)){let dir=path.dirname(p);while(dir!==path.dirname(dir)&&!fs.existsSync(path.join(dir,'tsconfig.json'))){dir=path.dirname(dir)}if(fs.existsSync(path.join(dir,'tsconfig.json'))){try{const r=execSync('npx tsc --noEmit --pretty false 2>&1',{cwd:dir,encoding:'utf8',stdio:['pipe','pipe','pipe']});const lines=r.split('\\n').filter(l=>l.includes(p)).slice(0,10);if(lines.length)console.error(lines.join('\\n'))}catch(e){const lines=(e.stdout||'').split('\\n').filter(l=>l.includes(p)).slice(0,10);if(lines.length)console.error(lines.join('\\n'))}}}console.log(d)})\""
+          }
+        ],
+        "description": "TypeScript check after editing .ts/.tsx files"
+      },
+      {
+        "matcher": "tool == \"Edit\" && tool_input.file_path matches \"\\\\.(ts|tsx|js|jsx)$\"",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"const fs=require('fs');let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{const i=JSON.parse(d);const p=i.tool_input?.file_path;if(p&&fs.existsSync(p)){const c=fs.readFileSync(p,'utf8');const lines=c.split('\\n');const matches=[];lines.forEach((l,idx)=>{if(/console\\.log/.test(l))matches.push((idx+1)+': '+l.trim())});if(matches.length){console.error('[Hook] WARNING: console.log found in '+p);matches.slice(0,5).forEach(m=>console.error(m));console.error('[Hook] Remove console.log before committing')}}console.log(d)})\""
+          }
+        ],
+        "description": "Warn about console.log statements after edits"
       }
     ],
     "PreCompact": [
@@ -86,6 +124,10 @@
           {
             "type": "prompt",
             "prompt": "Context is being compacted. IMPORTANT: Before compaction completes, generate a HANDOFF.md file to preserve session state.\n\n1. Read .claude/state/workflow.json\n2. Run: git status --porcelain\n3. Generate HANDOFF.md at project root following the /handoff command format\n4. Include a copy-paste Resume Prompt\n\nBe concise but complete. This is automatic - proceed without asking."
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/scripts/hooks/pre-compact.js\""
           }
         ]
       }
@@ -100,6 +142,14 @@
           {
             "type": "command",
             "command": "mkdir -p \"$CLAUDE_PROJECT_DIR/.claude/state\" && [ -f \"$CLAUDE_PROJECT_DIR/.claude/state/workflow.json\" ] || echo '{\"version\":\"1.0.0\",\"phase\":\"idle\",\"active_goal\":null,\"active_prp_path\":null,\"dirty_tree\":{\"files_changed\":0,\"last_change_time\":null},\"tests\":{\"last_run\":null,\"status\":\"not_run\",\"command\":\"npm test\"},\"last_commit\":{\"sha\":null,\"time\":null,\"message\":null},\"pr\":{\"url\":null,\"number\":null,\"status\":\"none\"},\"errors\":{\"count\":0,\"last_error\":null,\"files_with_errors\":[]},\"nudges\":{\"recent\":[],\"ignored\":[],\"prompt_count\":0},\"ralph\":{\"iteration\":0,\"max_iterations\":10,\"blocked_reason\":null,\"disabled\":false},\"session\":{\"start_time\":null,\"exchange_count\":0}}' > \"$CLAUDE_PROJECT_DIR/.claude/state/workflow.json\" 2>/dev/null"
+          },
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/memory-injection.sh\""
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/scripts/hooks/session-start.js\""
           }
         ]
       }
@@ -110,8 +160,26 @@
           {
             "type": "command",
             "command": "echo \"Session ended: $(date '+%Y-%m-%d %H:%M:%S')\" >> \"$HOME/.claude/session-log.txt\""
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/scripts/hooks/session-end.js\""
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/scripts/hooks/evaluate-session.js\""
           }
         ]
+      },
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/scripts/hooks/evaluate-session.js\""
+          }
+        ],
+        "description": "Evaluate session for extractable patterns"
       }
     ],
     "Stop": [
@@ -138,6 +206,10 @@
           {
             "type": "command",
             "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/guardian-check.sh\""
+          },
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/handoff-trigger.sh\""
           }
         ]
       }

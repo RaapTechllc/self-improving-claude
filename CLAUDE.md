@@ -733,6 +733,34 @@ Types: `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`
 
 **P1 Status**: Complete (all 5 layers implemented and tested)
 
+### AMP Guardian P2 Components (In Progress)
+
+**P2.1 - Complete Agent Suite** (Complete):
+- `architect-agent.md` - High-level design decisions (opus)
+- `documentation-agent.md` - Documentation generation (haiku)
+
+**P2.2 - Complete Hooks Suite** (Complete):
+- `auto-format.sh` - Auto-format code after Write/Edit (PostToolUse)
+- `test-runner.sh` - Detect test runs and log results (PostToolUse)
+- `memory-injection.sh` - Inject learnings at session start (SessionStart)
+- `handoff-trigger.sh` - Warn when context is getting full (UserPromptSubmit)
+
+**P2.3 - RLM Integration** (Planned):
+- SQLite Memory DB - Persistent learnings storage
+- Vector Embeddings Store - Semantic search
+- RLM Runtime - Sandboxed Python for infinite context
+- `rlm-adapter.md` - Infinite context agent
+- `rlm-context.sh` - Codebase sync hook
+- Observability Server - Agent monitoring
+- Cost Tracker - Token usage tracking
+
+**P2 Status**: P2.1 + P2.2 Complete, P2.3 Planned
+
+**Current Totals**:
+- Agents: 8 (+ guardian via hooks)
+- Hooks: 14
+- Slash Commands: 10
+
 ---
 
 ## PART 14: QUICK REFERENCE
@@ -767,6 +795,21 @@ git reset --hard HEAD~1      # Undo last commit
 ---
 
 ## CHANGELOG
+
+### v1.3.0 - AMP Guardian P2.1 + P2.2 (2026-01-21)
+- Added architect-agent.md (opus) - high-level design decisions
+- Added documentation-agent.md (haiku) - documentation generation
+- Added auto-format.sh hook - auto-format after file changes
+- Added test-runner.sh hook - detect and log test runs
+- Added memory-injection.sh hook - inject learnings at session start
+- Added handoff-trigger.sh hook - context fullness warnings
+- Agent count: 8 (up from 6)
+- Hook count: 14 (up from 10)
+- Created P2 implementation PRPs:
+  - 09-prp-complete-agents.md
+  - 10-prp-hooks-completion.md
+  - 11-prp-rlm-integration.md
+- Project completion: ~70% (P0, P1, P2.1, P2.2 complete; P2.3 remaining)
 
 ### v1.2.0 - AMP Guardian P1 (2026-01-20)
 - Added multi-agent team system (Layer 1)
