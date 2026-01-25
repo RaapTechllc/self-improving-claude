@@ -745,21 +745,32 @@ Types: `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`
 - `memory-injection.sh` - Inject learnings at session start (SessionStart)
 - `handoff-trigger.sh` - Warn when context is getting full (UserPromptSubmit)
 
-**P2.3 - RLM Integration** (Planned):
-- SQLite Memory DB - Persistent learnings storage
-- Vector Embeddings Store - Semantic search
-- RLM Runtime - Sandboxed Python for infinite context
-- `rlm-adapter.md` - Infinite context agent
-- `rlm-context.sh` - Codebase sync hook
-- Observability Server - Agent monitoring
-- Cost Tracker - Token usage tracking
+**P2.3 - RLM Integration (Lite)** (Complete):
+Simplified implementation using Node.js built-ins only (no npm packages):
 
-**P2 Status**: P2.1 + P2.2 Complete, P2.3 Planned
+**Libraries Created** (`.claude/lib/`):
+- `memory-db.js` - Enhanced JSON-based memory store (37 tests)
+- `memory-search.js` - Keyword-based search (34 tests)
+- `cost-tracker.js` - Token counting & budget management (39 tests)
+- `agent-logger.js` - Agent event logging/observability (31 tests)
+- `codebase-indexer.js` - Project file indexing (32 tests)
+
+**Agent Created**:
+- `rlm-adapter.md` - Infinite context via indexed querying (sonnet)
+
+**Security Hardening**:
+- Prototype pollution protection (sanitizeObject)
+- Path traversal protection (validateDataDir)
+- Collection/item size limits (DoS prevention)
+- Input validation on all public APIs
+
+**P2 Status**: Complete (P2.1 + P2.2 + P2.3 all implemented)
 
 **Current Totals**:
-- Agents: 8 (+ guardian via hooks)
+- Agents: 9 (+ guardian via hooks)
 - Hooks: 14
 - Slash Commands: 10
+- Library modules: 5 (173 total tests)
 
 ---
 
@@ -795,6 +806,20 @@ git reset --hard HEAD~1      # Undo last commit
 ---
 
 ## CHANGELOG
+
+### v1.4.0 - AMP Guardian P2.3 RLM Lite (2026-01-25)
+- Implemented RLM-lite approach using Node.js built-ins only
+- Created `.claude/lib/` directory with 5 library modules:
+  - `memory-db.js` - Enhanced JSON memory store with CRUD, indexing, security
+  - `memory-search.js` - Keyword search with relevance scoring
+  - `cost-tracker.js` - Token counting, budget management, model pricing
+  - `agent-logger.js` - JSONL-based agent event logging
+  - `codebase-indexer.js` - Project file indexing for RLM queries
+- Added `rlm-adapter.md` agent for infinite context via indexed querying
+- Security hardening: prototype pollution protection, path traversal prevention, DoS limits
+- Total: 173 tests across 5 library modules
+- Agent count: 9 (up from 8)
+- P2 Status: Complete (all phases implemented)
 
 ### v1.3.0 - AMP Guardian P2.1 + P2.2 (2026-01-21)
 - Added architect-agent.md (opus) - high-level design decisions
