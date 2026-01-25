@@ -59,6 +59,7 @@ Transform ideas into shipped features in 5-10 minutes while:
 7. NEVER hardcode `/bin/bash` or `/usr/bin/bash` - use portable `bash` (See: PART 13)
 8. ALWAYS use `$CLAUDE_PROJECT_DIR` in hook commands (See: PART 13)
 9. NEVER use `|| true` in hook commands - hooks must exit 0 explicitly (See: PART 8, PART 13)
+10. ALWAYS run security-reviewer after code-reviewer for user input/external data handling (See: PART 7)
 
 ### 3-Attempt Rule
 After 3 failed attempts on the same issue:
@@ -369,6 +370,22 @@ reflection-agent:
 > IF A SKILL OR AGENT APPLIES TO YOUR TASK, YOU MUST USE IT.
 > Skills and agents are not suggestions—they are mandatory protocols.
 
+### Orchestration Workflow for Features
+
+For non-trivial feature implementation, use the sequential agent workflow:
+
+```
+planner → tdd-guide → code-reviewer → security-reviewer
+```
+
+**Why**:
+- Planner assesses constraints and creates realistic scope
+- TDD ensures testable, working code
+- Code reviewer catches quality issues
+- Security reviewer catches vulnerabilities code review misses
+
+**Parallel Execution**: When multiple TDD tasks are independent (different files), launch them in parallel for faster completion.
+
 ---
 
 ## PART 8: HOOKS CONFIGURATION
@@ -637,6 +654,12 @@ Types: `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`
 **Context**: Hooks with `|| true` silently swallow failures, making debugging impossible and causing unexpected behavior.
 **Learning**: NEVER use `|| true` in ANY hook command. Hook scripts should handle errors internally and always `exit 0` explicitly.
 **Rule Added**: PART 2 Rule #9, PART 8 Stop Hook section, PART 13 Rule #5
+
+### 2026-01-25 - Orchestration Pattern Validated
+
+**Context**: Implemented P2.3 RLM Integration using /orchestrate feature workflow. Created 5 library modules (173 tests) with parallel TDD agents. Security review caught prototype pollution that code review missed.
+**Learning**: Sequential agent workflow (plan→TDD→review→security) produces high-quality features. Parallel TDD for independent tasks accelerates delivery. Security review is essential - catches what code review misses.
+**Rule Added**: PART 2 Rule #10, PART 7 Orchestration Workflow
 
 ---
 
