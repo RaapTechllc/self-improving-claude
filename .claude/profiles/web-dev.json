@@ -1,0 +1,30 @@
+{
+  "name": "Web Developer",
+  "description": "React, Next.js, Vercel, Tailwind, Playwright enabled",
+  "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": ["-y", "@anthropic-ai/mcp-server-playwright"],
+      "enabled": true
+    }
+  },
+  "disabledMcps": [
+    "supabase",
+    "postgres",
+    "docker",
+    "redis"
+  ],
+  "contextBudget": "120k",
+  "recommended": [
+    "React applications",
+    "Next.js sites",
+    "Frontend development",
+    "UI components",
+    "E2E testing with Playwright"
+  ],
+  "features": {
+    "browserAutomation": true,
+    "componentTesting": true,
+    "frontendFocus": true
+  }
+}

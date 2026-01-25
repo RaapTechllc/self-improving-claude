@@ -1,0 +1,28 @@
+{
+  "name": "Backend Developer",
+  "description": "Database, Docker, API development focus",
+  "mcpServers": {
+    "filesystem": {
+      "command": "npx",
+      "args": ["-y", "@anthropic-ai/mcp-server-filesystem", "."],
+      "enabled": true
+    }
+  },
+  "disabledMcps": [
+    "playwright",
+    "vercel"
+  ],
+  "contextBudget": "100k",
+  "recommended": [
+    "API development",
+    "Database operations",
+    "Server-side logic",
+    "Docker containers",
+    "Backend services"
+  ],
+  "features": {
+    "databaseOps": true,
+    "apiDevelopment": true,
+    "serverSideFocus": true
+  }
+}

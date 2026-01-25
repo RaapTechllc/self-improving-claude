@@ -1,22 +1,36 @@
 ---
 name: handoff
-description: Generate HANDOFF.md with complete session state for seamless resumption in a new session
+description: Generate compact STATE.md for session continuation (also creates full HANDOFF.md)
 allowed-tools: Read, Write, Bash, Glob
 user-invocable: true
 ---
 
 # Handoff Command
 
-Generate a deterministic, actionable HANDOFF.md file that preserves complete session state for resumption.
+Generate both:
+1. **STATE.md** - Compact (< 100 lines) for quick resume
+2. **HANDOFF.md** - Full context for complex handoffs
 
 ## When to Use
 
 - Before ending a long session
-- When context is getting full
+- When context is getting full (> 75%)
 - Before switching to another task
 - When work is partially complete
 
-## Process
+## Quick State Generation
+
+First, run the state writer hook to generate compact STATE.md:
+
+```bash
+node "$CLAUDE_PROJECT_DIR/.claude/scripts/hooks/state-writer.js"
+```
+
+This creates `.claude/state/STATE.md` with < 100 lines of actionable context.
+
+## Full Handoff Process
+
+For comprehensive handoff, continue with full HANDOFF.md generation:
 
 ### Step 1: Gather State Data
 

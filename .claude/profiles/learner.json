@@ -1,0 +1,19 @@
+{
+  "name": "Learner",
+  "description": "Zero MCPs, maximum 200k context for learning and reasoning",
+  "mcpServers": {},
+  "disabledTools": [],
+  "contextBudget": "200k",
+  "recommended": [
+    "New to Claude Code",
+    "Learning projects",
+    "Simple scripts",
+    "Understanding code",
+    "Getting started tutorials"
+  ],
+  "features": {
+    "maxContext": true,
+    "explanationMode": true,
+    "noExternalDeps": true
+  }
+}
