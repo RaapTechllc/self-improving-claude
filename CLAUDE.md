@@ -491,26 +491,25 @@ For long-running tasks, prevent premature stopping:
 ### Core Skills Available
 ```
 skills/
-├── convex-crud/          # Convex CRUD operations
-├── shadcn-forms/         # Form components with validation
-├── clerk-auth/           # Authentication flows
-├── stripe-payments/      # Payment integration
-├── api-generator/        # REST endpoint generation
-├── testing-suite/        # Test generation
-├── realtime-sync/        # Real-time data patterns
-└── error-handling/       # Consistent error patterns
+├── convex-crud/            # Convex CRUD operations
+├── react-best-practices/   # React/Next.js optimization (57 rules) [Vercel]
+├── web-design-guidelines/  # UI/UX/A11y guidelines (100+ rules) [Vercel]
+└── vercel-deploy/          # One-click Vercel deployment [Vercel]
 ```
 
 ### Skill Selection
 When task involves:
 - Database operations → convex-crud
-- Form building → shadcn-forms
-- User auth → clerk-auth
-- Payments → stripe-payments
-- API endpoints → api-generator
-- Tests needed → testing-suite
-- Real-time features → realtime-sync
-- Error handling → error-handling
+- React performance → react-best-practices
+- UI/UX review → web-design-guidelines
+- Accessibility audit → web-design-guidelines
+- Deployment → vercel-deploy
+
+### Planned Skills (Not Yet Implemented)
+- shadcn-forms - Form components with validation
+- clerk-auth - Authentication flows
+- stripe-payments - Payment integration
+- api-generator - REST endpoint generation
 
 ### Creating New Skills
 When you discover a reusable pattern (3+ uses):
@@ -794,6 +793,7 @@ Simplified implementation using Node.js built-ins only (no npm packages):
 - Hooks: 14
 - Slash Commands: 10
 - Library modules: 5 (173 total tests)
+- Skills: 4 (convex-crud, react-best-practices, web-design-guidelines, vercel-deploy)
 
 ---
 
@@ -829,6 +829,15 @@ git reset --hard HEAD~1      # Undo last commit
 ---
 
 ## CHANGELOG
+
+### v1.5.0 - Vercel Skills Integration (2026-01-26)
+- Integrated 3 skills from vercel-labs/agent-skills:
+  - `react-best-practices` - 57 React/Next.js optimization rules (8 categories)
+  - `web-design-guidelines` - 100+ UI/UX/accessibility rules
+  - `vercel-deploy` - One-click Vercel deployment with framework detection
+- Updated PART 9 skills list to reflect actual implemented skills
+- Added skills count to Current Totals
+- Skills count: 4 (up from 1)
 
 ### v1.4.0 - AMP Guardian P2.3 RLM Lite (2026-01-25)
 - Implemented RLM-lite approach using Node.js built-ins only
