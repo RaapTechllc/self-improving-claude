@@ -494,7 +494,11 @@ skills/
 ├── convex-crud/            # Convex CRUD operations
 ├── react-best-practices/   # React/Next.js optimization (57 rules) [Vercel]
 ├── web-design-guidelines/  # UI/UX/A11y guidelines (100+ rules) [Vercel]
-└── vercel-deploy/          # One-click Vercel deployment [Vercel]
+├── vercel-deploy/          # One-click Vercel deployment [Vercel]
+├── shadcn-forms/           # Form components with React Hook Form + Zod
+├── clerk-auth/             # Authentication with Clerk
+├── stripe-payments/        # Subscriptions and payments with Stripe
+└── api-generator/          # REST API endpoints with validation
 ```
 
 ### Skill Selection
@@ -504,12 +508,10 @@ When task involves:
 - UI/UX review → web-design-guidelines
 - Accessibility audit → web-design-guidelines
 - Deployment → vercel-deploy
-
-### Planned Skills (Not Yet Implemented)
-- shadcn-forms - Form components with validation
-- clerk-auth - Authentication flows
-- stripe-payments - Payment integration
-- api-generator - REST endpoint generation
+- Form building → shadcn-forms
+- User authentication → clerk-auth
+- Payments/subscriptions → stripe-payments
+- API endpoints → api-generator
 
 ### Creating New Skills
 When you discover a reusable pattern (3+ uses):
@@ -793,7 +795,7 @@ Simplified implementation using Node.js built-ins only (no npm packages):
 - Hooks: 14
 - Slash Commands: 10
 - Library modules: 5 (173 total tests)
-- Skills: 4 (convex-crud, react-best-practices, web-design-guidelines, vercel-deploy)
+- Skills: 8 (convex-crud, react-best-practices, web-design-guidelines, vercel-deploy, shadcn-forms, clerk-auth, stripe-payments, api-generator)
 
 ---
 
@@ -829,6 +831,15 @@ git reset --hard HEAD~1      # Undo last commit
 ---
 
 ## CHANGELOG
+
+### v1.6.0 - Complete Skills Library (2026-01-26)
+- Added 4 production skills completing the skills library:
+  - `shadcn-forms` - Form components with React Hook Form + Zod validation
+  - `clerk-auth` - Full authentication with Clerk (middleware, webhooks, RBAC)
+  - `stripe-payments` - Subscriptions, checkout, webhooks, customer portal
+  - `api-generator` - REST endpoints with validation, auth, rate limiting
+- Skills count: 8 (up from 4)
+- Boilerplate now has complete SaaS stack coverage
 
 ### v1.5.0 - Vercel Skills Integration (2026-01-26)
 - Integrated 3 skills from vercel-labs/agent-skills:
